@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "CloudVault API",
+    "description": "CRUD, validation, status code, and endpoint checks for the CloudVault Express API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "createdId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "List all items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Filter items by type",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items?type=note" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Get item by ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items/1" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Get unknown item",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items/99999" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 404', () => pm.response.to.have.status(404));"] } }]
+    },
+    {
+      "name": "Get stats",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/stats" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Create valid item",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Collection test item\",\n  \"type\": \"note\",\n  \"content\": \"Created by the Postman collection\"\n}" },
+        "url": "{{baseUrl}}/api/items"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 201', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.collectionVariables.set('createdId', body.data.id);"] } }]
+    },
+    {
+      "name": "Reject item without title",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"type\": \"note\",\n  \"content\": \"Missing title\"\n}" },
+        "url": "{{baseUrl}}/api/items"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 400', () => pm.response.to.have.status(400));"] } }]
+    },
+    {
+      "name": "Reject invalid type",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Invalid type\",\n  \"type\": \"document\",\n  \"content\": \"Example\"\n}" },
+        "url": "{{baseUrl}}/api/items"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 400', () => pm.response.to.have.status(400));"] } }]
+    },
+    {
+      "name": "Reject link without HTTP content",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Invalid link\",\n  \"type\": \"link\",\n  \"content\": \"example.com\"\n}" },
+        "url": "{{baseUrl}}/api/items"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 400', () => pm.response.to.have.status(400));"] } }]
+    },
+    {
+      "name": "Update existing item",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated collection item\",\n  \"type\": \"note\",\n  \"content\": \"Updated by the Postman collection\"\n}" },
+        "url": "{{baseUrl}}/api/items/1"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Update unknown item",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Unknown item\",\n  \"type\": \"note\",\n  \"content\": \"Example\"\n}" },
+        "url": "{{baseUrl}}/api/items/99999"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 404', () => pm.response.to.have.status(404));"] } }]
+    },
+    {
+      "name": "Delete created item",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/items/{{createdId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Delete unknown item",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/items/99999" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns 404', () => pm.response.to.have.status(404));"] } }]
+    }
+  ]
+}
